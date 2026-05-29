@@ -1,0 +1,31 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- Core API & Routing ---
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+
+# --- AI & Orchestration ---
+langchain-core
+langchain-ollama
+langgraph
+
+# --- Computer Vision & Embeddings ---
+torch
+torchvision
+transformers
+pillow
+
+# --- Databases ---
+qdrant-client
+sqlalchemy
+psycopg2-binary
+
+# --- Frontend Dashboard ---
+streamlit
+pandas
+plotly
+
+# --- Utilities ---
+loguru

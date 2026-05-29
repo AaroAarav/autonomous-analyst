@@ -1,0 +1,17 @@
+# Environments
+venv/
+__pycache__/
+*.pyc
+
+# Secrets & Configs
+.env
+
+# Local Storage / Databases
+storage/qdrant_data/
+storage/crops/*.jpg
+storage/crops/*.png
+!storage/crops/.gitkeep
+
+# OS generated files
+.DS_Store
+Thumbs.db

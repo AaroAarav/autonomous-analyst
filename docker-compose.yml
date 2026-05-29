@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # 1. Relational Database
+  db:
+    image: postgres:15
+    container_name: analyst_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Aarokek
+      POSTGRES_DB: analyst_db
+    ports:
+      - "5433:5432" # Exposes DB to your Windows host for DBeaver/pgAdmin
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d analyst_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Vector Database
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: analyst_qdrant
+    restart: always
+    ports:
+      - "6333:6333" # Exposes Vector DB to your host machine
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  # 3. FastAPI Orchestrator
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: analyst_backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      # Use internal Docker DNS ('db' and 'qdrant') to talk between containers
+      - POSTGRES_URI=postgresql://postgres:Aarokek@db:5432/analyst_db
+      - QDRANT_HOST=qdrant
+      - ALERT_WEBHOOK_URL=${ALERT_WEBHOOK_URL:-}
+    volumes:
+      # Map your host crops folder so the Docker container can see the images
+      - ./storage/crops:/app/storage/crops
+
+  # 4. Streamlit Command Center
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: analyst_frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "8501:8501"
+    environment:
+      - POSTGRES_URI=postgresql://postgres:Aarokek@db:5432/analyst_db
+    volumes:
+      - ./storage/crops:/app/storage/crops
+
+volumes:
+  postgres_data:
+  qdrant_data:
